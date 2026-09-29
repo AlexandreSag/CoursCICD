@@ -1,0 +1,57 @@
+name: Build artifact
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.18.0
+
+      - uses: actions/cache@v5
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Construire le projet
+        run: npm run build
+
+      - name: Vérifier le résultat du build
+        run: |
+          if [ ! -f dist/index.html ]; then
+            echo "::error::Le build n'a pas produit dist/index.html"
+            exit 1
+          fi
+          echo "Build vérifié : dist/index.html existe."
+
+      - name: Sauvegarder l’artefact
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-build
+          path: dist/
+          if-no-files-found: error
+
+      - name: Résumé du build
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          COMMIT_REF: ${{ github.ref }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          echo "## Résumé du build" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Statut : **${JOB_STATUS}**" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Référence : `${COMMIT_REF}`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit : `${COMMIT_SHA}`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Artefact : `site-build` (exécution ${RUN_ID})" >> "$GITHUB_STEP_SUMMARY"
