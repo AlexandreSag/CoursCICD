@@ -84,5 +84,5 @@ jobs:
         run: |
           echo "## Déploiement" >> "$GITHUB_STEP_SUMMARY"
           echo "- Environnement : **${TARGET}**" >> "$GITHUB_STEP_SUMMARY"
-          echo "- API_URL : `${API_URL}`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Commit : `${COMMIT_SHA}`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- API_URL : ${API_URL}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit : ${COMMIT_SHA}" >> "$GITHUB_STEP_SUMMARY"
